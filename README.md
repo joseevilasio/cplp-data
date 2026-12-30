@@ -1,74 +1,54 @@
-# CPLP DATA
+# CPLP Data
 
-## Compilação de informações sobre a Comunidade dos Países de Língua Portuguesa
+Open data about the Community of Portuguese Language Countries (CPLP), collected from public sources to support studies and data analysis.
 
-A Comunidade dos Países de Língua Portuguesa (CPLP) é uma organização de cooperação entre os estados membros de países e povos que partilham a língua portuguesa, com o objetivo de promoção da cooperação mutuamente vantajosa, desenvolvimento e reciprocidade de tratamento. Para saber mais visite o [site oficial](https://www.cplp.org/).
+## First dataset: Equality Status grants in Portugal
 
-## Objetivo
+The Equality Status is a bilateral agreement between Brazil and Portugal that gives Brazilian citizens living in Portugal a set of rights in areas such as work, the economy and politics. Every grant is published in Portugal's official gazette, Diário da República, as a PDF.
 
-O projeto tem como objetivo compilar informações resultantes das ações da CPLP para servir de apoio para estudos, análise de dados e facilitar a consulta dos dados por parte dos cidadãos da CPLP.
+Requests grew sharply after the CPLP residence permit was introduced, and this project collects those published grants to make the numbers easy to analyse.
 
-## Primeiro Projeto - Estatuto de Igualdade de Direitos e Deveres [Em desenvolvimento]
+## How it works
 
-O estatuto de igualdade é acordo bilateral entre Brasil e Portugual. Que de acordo com as informações do site ePortugal: "O Estatuto de Igualdade de Direitos e Deveres confere a cidadãos brasileiros residentes em Portugal um conjunto de direitos nas áreas do trabalho, economia, política, entre outras. Este estatuto pode ser pedido pelo correio ou presencialmente."
+A command-line pipeline in four steps:
 
-*Na primeira fase a coleta de informações vai se concentar do lado de Portugal.*
+1. **Scrape**: search Diário da República for a date range and collect the links to the published grants.
+2. **Download**: fetch the PDF of each result.
+3. **Extract**: read each PDF and pull out the name, date and dispatch number of every grant into CSV.
+4. **Merge and report**: combine the processed files and print a summary of what was collected.
 
-O estatuto há três possibilidades de solicitação: 
-1) Estatuto de Igualdade de Direitos e Deveres;
-2) Estatuto de Igualdade de Direitos Políticos;
-3) Estatuto de Igualdade de Direitos e Deveres e de Direitos Políticos.
+An automatic mode runs all the steps over the date ranges listed in a control file, so the collection can be resumed where it stopped.
 
-Cada solicitação tem seus requisitos, o principal requisito é o título residência para morar em Portugal, com a nova residência em vigor que é a **Autorização de Residência CPLP** que teve um elevado número de emissões por conta da facilidade. Isso levou ao aumento de solicitações do Estatuto de Igualdade de Direitos e Deveres, o projeto consiste na coleta dessas informações.
+## Stack
 
-1) Fazer um web scraping da página [*Diário da República*](https://diariodarepublica.pt/dr/home) para coletar arquivos em PDF dos estatutos concedidos a brasileiros;
-2) Extrair as informações desses arquivos PDFs de forma nominal a quem foi concedido, data, despacho;
-3) Gerar insights a partir do dados.
+Python · Selenium · pandas · PyPDF2 · Typer · Rich · Poetry
 
-Utilizado as seguintes ferramentas:
-```
-- Python
-- Selenium
-- Pandas
-- PyPDF2
-- Typer
-```
+## Getting started
 
-Informações mais detalhadas sobre implementação, a utilização da tecnologias e dificuldades encontradas, [veja aqui!](https://github.com/joseevilasio/cplp-data/blob/main/docs/about_project.md)
+Requirements: Python and Poetry.
 
-### 📋 Pré-requisitos
-
-```
-Python
-Poetry
-```
-### 🔧 Instalação
-
-Fazer um clone do repositório do projeto:
-```
-$ gh repo clone joseevilasio/cplp-data
-```
-Instalar as dependências do projeto com o Poetry:
-```
-$ poetry install
+```shell
+git clone https://github.com/joseevilasio/cplp-data.git
+cd cplp-data
+poetry install
+poetry run cplpdata --help
 ```
 
-### 📦 Como funciona
+![Output of the CLI help command](https://github.com/joseevilasio/cplp-data/blob/main/assets/imgs/cli-help.png)
 
-A utilização é realizada através do CLI. É possível utilizar a função 'automode' para de acordo o arquivo *default.csv* buscar os intervalos prédefinidos de pesquisa, ou inserir a data inicial/final com o 'start-web-scraping'. Com as informações do web-scraping inicia o download dos arquivos PDFs com a função 'start-download-pdf' ao passar o caminho do arquivo que deseja fazer o download ou ativar o automode que busca referência no em *default.csv*, em seguida a função 'start-extract-pdf' extrai as informações para um arquivo csv.
+## Commands
 
-```
-$ poetry run cplpdata --help
-```
+| Command | What it does |
+|---|---|
+| `start-web-scraping` | Collects results for a date range (`--date-start`, `--date-end`) or in auto mode |
+| `start-download-pdf` | Downloads the PDFs found by the scraper |
+| `start-extract-pdf` | Extracts names, dates and dispatch numbers from the PDFs |
+| `start-automode` | Runs the three steps above in sequence |
+| `merge` | Merges all processed files into one |
+| `report` | Prints a table with the totals per search range |
 
-![cplp-data/assets/imgs/cli-help.png](https://github.com/joseevilasio/cplp-data/blob/main/assets/imgs/cli-help.png)
+![Screen recording of the CLI running](https://github.com/joseevilasio/cplp-data/blob/main/assets/imgs/cli-screenrecord.gif)
 
-Comandos:
- - report
- - start-automode
- - start-download-pdf
- - start-extract-pdf
- - start-web-scraping
+## Status
 
-![cplp-data/assets/imgs/cli-help.png](https://github.com/joseevilasio/cplp-data/blob/main/assets/imgs/cli-screenrecord.gif)
-
+The pipeline is complete and was used to build the first dataset. The project is not under active development. An exploratory analysis is in [`docs/data_exploration.ipynb`](docs/data_exploration.ipynb), and notes on implementation and the difficulties found are in [`docs/about_project.md`](docs/about_project.md) (in Portuguese).
